@@ -70,6 +70,12 @@ def do_checkin(access_token: str, sid: str) -> None:
     data = body.get("data") or {}
     if body.get("code") != 0 or not data.get("success"):
         print(f"签到失败: code={body.get('code')} msg={body.get('msg')}")
+        if body.get("code") == -1 and body.get("msg") == "invalid session":
+            print(
+                "排查建议: SESSION_ID 已失效或与 ACCESS_TOKEN 不匹配。"
+                "请重新抓取同一次 checkinV2 请求中的 access_token 和 Extra-Data.sid，"
+                "并同时更新两个凭证。"
+            )
         sys.exit(1)
     awards = data.get("list", [])
     if not awards:
