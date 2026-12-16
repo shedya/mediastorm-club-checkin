@@ -65,6 +65,19 @@ def test_do_checkin_nonzero_code_exits(capsys):
     assert "签到失败" in captured.out
 
 
+def test_do_checkin_invalid_session_exits_with_credential_guidance(capsys):
+    mock_resp = MagicMock()
+    mock_resp.json.return_value = {"code": -1, "msg": "invalid session"}
+    with patch("checkin._session.get", return_value=mock_resp):
+        with pytest.raises(SystemExit) as exc_info:
+            checkin.do_checkin("token", "sid")
+    assert exc_info.value.code == 1
+    captured = capsys.readouterr()
+    assert "签到失败: code=-1 msg=invalid session" in captured.out
+    assert "SESSION_ID 已失效或与 ACCESS_TOKEN 不匹配" in captured.out
+    assert "同一次 checkinV2 请求" in captured.out
+
+
 def test_do_checkin_success_false_exits():
     mock_resp = MagicMock()
     mock_resp.json.return_value = {"code": 0, "data": {"success": False}}

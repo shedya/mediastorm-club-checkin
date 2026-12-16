@@ -47,6 +47,8 @@ python update_token.py
 
 运行后粘贴抓包的 URL（含 `access_token`）和 `Extra-Data` 行即可，脚本读到这两个值后会自动结束，无需按任何结束键。随后先用新凭证运行一次签到验证，验证通过后才会更新 GitHub Secrets 并写入本地 `.env`；验证失败则不做任何改动。
 
+如果日志显示 `code=-1 msg=invalid session`，接口拒绝的是会话凭证。即使 `ACCESS_TOKEN` 看起来仍可用，`SESSION_ID` 也可能已失效或与它不匹配；请从同一次 `checkinV2` 请求重新获取 `access_token` 和 `Extra-Data.sid`，然后一起更新。
+
 ## 本地运行
 
 ```bash
